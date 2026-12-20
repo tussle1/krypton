@@ -709,6 +709,14 @@ local function makeDropdown(parent, title, y, options)
         closePopup()
 
         local popupHeight = (#options * 25) + 8
+        local camera = workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+        local popupX = math.clamp(button.AbsolutePosition.X, 8, math.max(8, viewport.X - button.AbsoluteSize.X - 8))
+        local popupY = button.AbsolutePosition.Y + button.AbsoluteSize.Y + 4
+        if popupY + popupHeight > viewport.Y - 8 then
+            popupY = math.max(8, button.AbsolutePosition.Y - popupHeight - 4)
+        end
+
         local backdrop = makeTextButton(ScreenGui, "", {
             Name = "DropdownBackdrop",
             BackgroundTransparency = 1,
@@ -719,10 +727,7 @@ local function makeDropdown(parent, title, y, options)
 
         local popup = create("Frame", {
             Name = "DropdownPopup",
-            Position = UDim2.fromOffset(
-                button.AbsolutePosition.X,
-                button.AbsolutePosition.Y + button.AbsoluteSize.Y + 4
-            ),
+            Position = UDim2.fromOffset(popupX, popupY),
             Size = UDim2.fromOffset(button.AbsoluteSize.X, popupHeight),
             BackgroundColor3 = Color3.fromRGB(43, 46, 55),
             BorderSizePixel = 0,
@@ -1188,10 +1193,20 @@ showTab("Combat")
 
 connect(UserInputService.InputBegan, function(input, gameProcessed)
     if KeybindCapture then
+        local capturedName = nil
+
         if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode ~= Enum.KeyCode.Unknown then
+            capturedName = input.KeyCode.Name
+        elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+            capturedName = "Mouse1"
+        elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+            capturedName = "Mouse2"
+        end
+
+        if capturedName then
             local capture = KeybindCapture
-            UIState[capture.StateKey] = input.KeyCode.Name
-            capture.Button.Text = input.KeyCode.Name
+            UIState[capture.StateKey] = capturedName
+            capture.Button.Text = capturedName
             capture.Button.TextColor3 = COLORS.text
             KeybindCapture = nil
             return
@@ -1203,6 +1218,9 @@ connect(UserInputService.InputBegan, function(input, gameProcessed)
     end
 
     if input.KeyCode == Enum.KeyCode.RightControl then
+        if Main.Visible then
+            closePopup()
+        end
         Main.Visible = not Main.Visible
     end
 end)
