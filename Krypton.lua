@@ -468,7 +468,8 @@ local function makeCard(parent, title, height, subtabs)
         end
 
         for index, tabName in ipairs(subtabs) do
-            local tabButton = makeTextButton(card, tabName, {
+            local selectedSubtab = tabName
+            local tabButton = makeTextButton(card, selectedSubtab, {
                 BackgroundTransparency = 1,
                 Position = UDim2.fromOffset(offsets[index] or (70 + (index - 1) * 58), 8),
                 Size = UDim2.fromOffset(tabName == "Smoothness" and 58 or 48, 17),
@@ -484,7 +485,7 @@ local function makeCard(parent, title, height, subtabs)
 
             tabButton.MouseButton1Click:Connect(function()
                 local activeKey = stateKey(card, "HeaderTab")
-                UIState[activeKey] = tabName
+                UIState[activeKey] = selectedSubtab
 
                 for _, sibling in ipairs(card:GetChildren()) do
                     if sibling:IsA("TextButton") and sibling ~= tabButton and sibling.Position.Y.Offset == 8 then
@@ -620,7 +621,7 @@ local function makeSlider(parent, title, y, initialValue, maxValue, formatValue)
 
     local track = makeTextButton(wrap, "", {
         BackgroundColor3 = Color3.fromRGB(83, 87, 98),
-        Position = UDim2.fromOffset(0, 18),
+        Position = UDim2.fromOffset(0, 16),
         Size = UDim2.new(1, 0, 0, 5),
     })
     corner(track, 4)
@@ -739,12 +740,14 @@ local function makeDropdown(parent, title, y, options)
         ActivePopup = {Backdrop = backdrop, Popup = popup}
 
         for index, option in ipairs(options) do
-            local optionButton = makeTextButton(popupRoot, option, {
-                BackgroundColor3 = index == selected and Color3.fromRGB(62, 66, 77) or Color3.fromRGB(43, 46, 55),
-                BackgroundTransparency = index == selected and 0.12 or 1,
+            local optionIndex = index
+            local optionText = option
+            local optionButton = makeTextButton(popupRoot, optionText, {
+                BackgroundColor3 = optionIndex == selected and Color3.fromRGB(62, 66, 77) or Color3.fromRGB(43, 46, 55),
+                BackgroundTransparency = optionIndex == selected and 0.12 or 1,
                 Position = UDim2.fromOffset(4, 4 + (index - 1) * 25),
                 Size = UDim2.new(1, -8, 0, 24),
-                TextColor3 = index == selected and COLORS.bright or COLORS.text,
+                TextColor3 = optionIndex == selected and COLORS.bright or COLORS.text,
                 TextSize = 9,
                 Font = Enum.Font.Gotham,
                 TextXAlignment = Enum.TextXAlignment.Left,
@@ -753,21 +756,21 @@ local function makeDropdown(parent, title, y, options)
             corner(optionButton, 5)
 
             optionButton.MouseEnter:Connect(function()
-                if index ~= selected then
+                if optionIndex ~= selected then
                     tween(optionButton, 0.08, {BackgroundTransparency = 0.35})
                 end
             end)
 
             optionButton.MouseLeave:Connect(function()
-                if index ~= selected then
+                if optionIndex ~= selected then
                     tween(optionButton, 0.08, {BackgroundTransparency = 1})
                 end
             end)
 
             optionButton.MouseButton1Click:Connect(function()
-                selected = index
-                UIState[key] = index
-                value.Text = option
+                selected = optionIndex
+                UIState[key] = optionIndex
+                value.Text = optionText
                 closePopup()
             end)
         end
