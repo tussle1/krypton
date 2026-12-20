@@ -60,6 +60,7 @@ local DragStart = nil
 local DragPosition = nil
 local CardCounter = 0
 local showTab
+local VisualPreviewPanel = nil
 
 local function getGuiParent()
     if type(gethui) == "function" then
@@ -459,12 +460,17 @@ local function makeCard(parent, title, height, subtabs)
 
     if subtabs then
         local offsets = {}
+        local widths = {}
         if title == "Aimbot" then
-            offsets = {66, 124, 188}
+            offsets, widths = {66, 124, 188}, {48, 58, 34}
         elseif title == "Silent Aim" then
-            offsets = {77, 139}
+            offsets, widths = {77, 139}, {48, 34}
+        elseif title == "ESP" then
+            offsets, widths = {43, 101, 143}, {54, 35, 35}
+        elseif title == "Indicators" then
+            offsets, widths = {76, 139}, {58, 38}
         else
-            offsets = {70, 132, 194}
+            offsets, widths = {70, 132, 194}, {48, 48, 48}
         end
 
         for index, tabName in ipairs(subtabs) do
@@ -472,7 +478,7 @@ local function makeCard(parent, title, height, subtabs)
             local tabButton = makeTextButton(card, selectedSubtab, {
                 BackgroundTransparency = 1,
                 Position = UDim2.fromOffset(offsets[index] or (70 + (index - 1) * 58), 8),
-                Size = UDim2.fromOffset(tabName == "Smoothness" and 58 or 48, 17),
+                Size = UDim2.fromOffset(widths[index] or 48, 17),
                 TextColor3 = COLORS.muted,
                 TextSize = 8,
                 Font = Enum.Font.Gotham,
@@ -809,6 +815,178 @@ local function makeActionButton(parent, text, y, callback)
     return button
 end
 
+local function makeColorSwatch(parent, initialColor, y, index)
+    local palette = {
+        initialColor,
+        Color3.fromRGB(242, 70, 82),
+        Color3.fromRGB(91, 178, 245),
+        Color3.fromRGB(120, 232, 80),
+        Color3.fromRGB(235, 235, 239),
+        Color3.fromRGB(171, 132, 241),
+    }
+    local selected = 1
+
+    local swatch = makeTextButton(parent, "", {
+        Name = "ColorSwatch" .. tostring(index or 1),
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -11 - ((index or 1) - 1) * 21, 0, y),
+        Size = UDim2.fromOffset(16, 16),
+        BackgroundColor3 = initialColor,
+        BackgroundTransparency = 0,
+    })
+    corner(swatch, 4)
+    stroke(swatch, Color3.fromRGB(255, 255, 255), 0.78, 1)
+
+    swatch.MouseEnter:Connect(function()
+        tween(swatch, 0.1, {Size = UDim2.fromOffset(17, 17)})
+    end)
+    swatch.MouseLeave:Connect(function()
+        tween(swatch, 0.1, {Size = UDim2.fromOffset(16, 16)})
+    end)
+    swatch.MouseButton1Click:Connect(function()
+        selected = selected % #palette + 1
+        swatch.BackgroundColor3 = palette[selected]
+        UIState[stateKey(parent, "Color" .. tostring(index or 1) .. tostring(y))] = selected
+    end)
+
+    return swatch
+end
+
+local function makeEspPreviewWindow()
+    if VisualPreviewPanel then
+        VisualPreviewPanel:Destroy()
+        VisualPreviewPanel = nil
+    end
+
+    local panel = create("Frame", {
+        Name = "ESPPreviewWindow",
+        Position = UDim2.new(0.329, 0, 0.057, 0),
+        Size = UDim2.fromOffset(326, 298),
+        BackgroundColor3 = Color3.fromRGB(29, 32, 40),
+        BackgroundTransparency = 0.045,
+        BorderSizePixel = 0,
+        ClipsDescendants = true,
+        ZIndex = 20,
+    }, ScreenGui)
+    VisualPreviewPanel = panel
+    corner(panel, 12)
+    stroke(panel, COLORS.panelEdge, 0.72, 1)
+
+    local top = create("Frame", {
+        Name = "PreviewHeader",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 38),
+        ZIndex = 21,
+    }, panel)
+
+    local names = {"ESP", "Preview", "3D"}
+    local widths = {28, 48, 25}
+    local x = 13
+    for index, name in ipairs(names) do
+        local selectedName = name
+        local tab = makeTextButton(top, selectedName, {
+            Position = UDim2.fromOffset(x, 0),
+            Size = UDim2.fromOffset(widths[index], 37),
+            BackgroundTransparency = 1,
+            TextColor3 = index == 1 and COLORS.bright or COLORS.muted,
+            TextSize = 9,
+            Font = Enum.Font.GothamSemibold,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            ZIndex = 22,
+        })
+        tab.MouseButton1Click:Connect(function()
+            for _, child in ipairs(top:GetChildren()) do
+                if child:IsA("TextButton") then
+                    child.TextColor3 = COLORS.muted
+                end
+            end
+            tab.TextColor3 = COLORS.bright
+            UIState["Visuals.PreviewTab"] = selectedName
+        end)
+        x = x + widths[index] + 9
+    end
+
+    create("Frame", {
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = 0.94,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 38),
+        Size = UDim2.new(1, 0, 0, 1),
+        ZIndex = 21,
+    }, panel)
+
+    local previewArea = create("Frame", {
+        Name = "PreviewViewport",
+        Position = UDim2.fromOffset(1, 39),
+        Size = UDim2.new(1, -2, 1, -40),
+        BackgroundColor3 = Color3.fromRGB(47, 49, 58),
+        BackgroundTransparency = 0.2,
+        BorderSizePixel = 0,
+        ZIndex = 21,
+    }, panel)
+
+    local function block(name, position, size, color)
+        local part = create("Frame", {
+            Name = name,
+            Position = position,
+            Size = size,
+            BackgroundColor3 = color,
+            BorderSizePixel = 0,
+            ZIndex = 22,
+        }, previewArea)
+        corner(part, 5)
+        create("UIGradient", {
+            Rotation = 90,
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.13)),
+                ColorSequenceKeypoint.new(1, color:Lerp(Color3.new(0, 0, 0), 0.12)),
+            }),
+        }, part)
+        return part
+    end
+
+    local yellow = Color3.fromRGB(255, 211, 0)
+    local blue = Color3.fromRGB(0, 119, 222)
+    local green = Color3.fromRGB(117, 206, 0)
+
+    block("LeftLeg", UDim2.fromOffset(126, 178), UDim2.fromOffset(43, 82), green)
+    block("RightLeg", UDim2.fromOffset(169, 178), UDim2.fromOffset(43, 82), green)
+    block("LeftArm", UDim2.fromOffset(91, 93), UDim2.fromOffset(44, 77), yellow)
+    block("RightArm", UDim2.fromOffset(203, 93), UDim2.fromOffset(25, 77), yellow)
+    block("Torso", UDim2.fromOffset(135, 95), UDim2.fromOffset(79, 76), blue)
+    block("Head", UDim2.fromOffset(139, 57), UDim2.fromOffset(42, 41), yellow)
+
+    for _, xEye in ipairs({151, 166}) do
+        local eye = create("Frame", {
+            Position = UDim2.fromOffset(xEye, 71),
+            Size = UDim2.fromOffset(4, 6),
+            BackgroundColor3 = Color3.fromRGB(30, 28, 20),
+            BorderSizePixel = 0,
+            ZIndex = 24,
+        }, previewArea)
+        corner(eye, 2)
+    end
+
+    local smile = label(previewArea, "⌣", 16, Color3.fromRGB(30, 28, 20), Enum.Font.GothamBold)
+    smile.Position = UDim2.fromOffset(151, 75)
+    smile.Size = UDim2.fromOffset(22, 16)
+    smile.TextXAlignment = Enum.TextXAlignment.Center
+    smile.ZIndex = 24
+
+    local shade = create("Frame", {
+        Name = "PreviewFloorShadow",
+        Position = UDim2.fromOffset(104, 255),
+        Size = UDim2.fromOffset(124, 8),
+        BackgroundColor3 = Color3.fromRGB(10, 11, 14),
+        BackgroundTransparency = 0.45,
+        BorderSizePixel = 0,
+        ZIndex = 21,
+    }, previewArea)
+    corner(shade, 12)
+
+    return panel
+end
+
 local function makeInfo(parent, text, y, height)
     local info = label(parent, text, 8, COLORS.muted)
     info.Position = UDim2.fromOffset(12, y)
@@ -895,32 +1073,67 @@ end
 local function buildVisuals(page)
     local left, right = makeTwoColumnRoot(page)
 
-    local esp = makeCard(left, "Player ESP", 220, {"Elements", "Colors", "Preview"})
+    local esp = makeCard(left, "ESP", 332, {"Crosshair", "Misc", "Skies"})
+    makeKey(esp, "none", 40)
     makeToggle(esp, "Enabled", 39)
-    makeToggle(esp, "Names", 62)
-    makeToggle(esp, "Boxes", 85)
-    makeToggle(esp, "Health Bar", 108)
-    makeToggle(esp, "Distance", 131)
-    makeToggle(esp, "Team Check", 154)
-    makeDropdown(esp, "Box Style", 178, {"Corner", "Full", "3D"})
+    makeToggle(esp, "Team Check", 62)
+    makeToggle(esp, "Visible Check", 85)
+    makeColorSwatch(esp, Color3.fromRGB(106, 194, 246), 84, 2)
+    makeColorSwatch(esp, Color3.fromRGB(238, 43, 55), 84, 1)
+    makeToggle(esp, "Team Based Color", 108)
+    makeToggle(esp, "Text Gradient", 131)
+    makeToggle(esp, "Text Background", 154)
+    makeToggle(esp, "Outline", 177)
+    makeToggle(esp, "Glow", 200)
+    makeToggle(esp, "Self ESP", 223)
+    makeDropdown(esp, "Sizing Type", 245, {"Bounding", "Scale", "Pixel"})
+    makeSlider(esp, "Render Distance", 291, 3000, 10000, function(value) return tostring(value) end)
 
-    local world = makeCard(left, "World Overlay", 150)
-    makeToggle(world, "Show Crosshair", 39)
-    makeToggle(world, "Show FOV Preview", 62)
-    makeToggle(world, "Show Tracers", 85)
-    makeDropdown(world, "Crosshair Style", 108, {"Default", "Dot", "Plus"})
+    local box = makeCard(left, "Box", 135)
+    makeToggle(box, "Enabled", 35)
+    makeColorSwatch(box, Color3.fromRGB(245, 245, 247), 34, 1)
+    makeToggle(box, "Fill Box", 58)
+    makeDropdown(box, "Box Type", 80, {"2D", "Corner", "3D"})
 
-    local highlights = makeCard(right, "Highlights", 180, {"Players", "NPC", "Other"})
-    makeToggle(highlights, "Enabled", 39)
-    makeToggle(highlights, "Outline", 62)
-    makeToggle(highlights, "Fill", 85)
-    makeToggle(highlights, "Team Colors", 108)
-    makeDropdown(highlights, "Style", 132, {"Flat", "Soft", "Outline"})
+    local name = makeCard(left, "Name", 113)
+    makeToggle(name, "Enabled", 35)
+    makeColorSwatch(name, Color3.fromRGB(245, 245, 247), 34, 1)
+    makeDropdown(name, "Type", 58, {"Name", "Display Name", "Username"})
 
-    local preview = makeCard(right, "Preview Options", 150)
-    makeToggle(preview, "Show Preview", 39)
-    makeToggle(preview, "Respect Visibility", 62)
-    makeDropdown(preview, "Preview Mode", 85, {"Standard", "Compact", "Detailed"})
+    local indicators = makeCard(right, "Indicators", 182, {"OOF Arrow", "Radar"})
+    makeToggle(indicators, "Distance", 39)
+    makeColorSwatch(indicators, Color3.fromRGB(245, 245, 247), 38, 1)
+    makeToggle(indicators, "Equipped Item", 62)
+    makeColorSwatch(indicators, Color3.fromRGB(245, 245, 247), 61, 1)
+    makeToggle(indicators, "Skeleton", 85)
+    makeColorSwatch(indicators, Color3.fromRGB(245, 245, 247), 84, 1)
+    makeToggle(indicators, "Head Dot", 108)
+    makeColorSwatch(indicators, Color3.fromRGB(245, 245, 247), 107, 1)
+    makeToggle(indicators, "Head Dot Glow", 131)
+    makeColorSwatch(indicators, Color3.fromRGB(245, 245, 247), 130, 1)
+    makeToggle(indicators, "Profile Picture", 154)
+
+    local health = makeCard(right, "Health", 158)
+    makeToggle(health, "Health Bar", 35)
+    makeColorSwatch(health, Color3.fromRGB(0, 239, 36), 34, 1)
+    makeToggle(health, "Health Based", 58)
+    makeToggle(health, "Health Text", 81)
+    makeDropdown(health, "Text Pos", 104, {"Above Name", "Below Name", "Left", "Right"})
+
+    local chams = makeCard(right, "Chams", 185)
+    makeDropdown(chams, "Mode", 28, {"Default", "Visible", "Outline"})
+    makeToggle(chams, "Enabled", 77)
+    makeColorSwatch(chams, Color3.fromRGB(166, 169, 174), 76, 2)
+    makeColorSwatch(chams, Color3.fromRGB(245, 245, 247), 76, 1)
+    makeToggle(chams, "Filled", 100)
+    makeDropdown(chams, "Rendering Type", 123, {"Static", "Animated", "Pulse"})
+
+    local tracer = makeCard(right, "Tracer", 113)
+    makeToggle(tracer, "Enabled", 35)
+    makeColorSwatch(tracer, Color3.fromRGB(245, 245, 247), 34, 1)
+    makeDropdown(tracer, "Origin", 58, {"Top", "Center", "Bottom"})
+
+    makeEspPreviewWindow()
 end
 
 local function buildWorld(page)
@@ -1137,6 +1350,10 @@ showTab = function(tabName)
     closePopup()
     ActiveSliderUpdate = nil
     KeybindCapture = nil
+    if VisualPreviewPanel then
+        VisualPreviewPanel:Destroy()
+        VisualPreviewPanel = nil
+    end
     CurrentTab = tabName
 
     if CurrentPage then
