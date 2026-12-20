@@ -881,7 +881,7 @@ local function makeEspPreviewWindow()
     }, panel)
 
     local names = {"ESP", "Preview", "3D"}
-    local widths = {28, 48, 25}
+    local widths = {20, 44, 20}
     local x = 13
     for index, name in ipairs(names) do
         local selectedName = name
@@ -904,7 +904,7 @@ local function makeEspPreviewWindow()
             tab.TextColor3 = COLORS.bright
             UIState["Visuals.PreviewTab"] = selectedName
         end)
-        x = x + widths[index] + 9
+        x = x + widths[index] + 8
     end
 
     create("Frame", {
@@ -950,14 +950,14 @@ local function makeEspPreviewWindow()
     local blue = Color3.fromRGB(0, 119, 222)
     local green = Color3.fromRGB(117, 206, 0)
 
-    block("LeftLeg", UDim2.fromOffset(126, 178), UDim2.fromOffset(43, 82), green)
-    block("RightLeg", UDim2.fromOffset(169, 178), UDim2.fromOffset(43, 82), green)
-    block("LeftArm", UDim2.fromOffset(91, 93), UDim2.fromOffset(44, 77), yellow)
-    block("RightArm", UDim2.fromOffset(214, 93), UDim2.fromOffset(25, 77), yellow)
-    block("Torso", UDim2.fromOffset(135, 95), UDim2.fromOffset(79, 76), blue)
-    block("Head", UDim2.fromOffset(153, 57), UDim2.fromOffset(42, 41), yellow)
+    block("LeftLeg", UDim2.fromOffset(126, 137), UDim2.fromOffset(43, 76), green)
+    block("RightLeg", UDim2.fromOffset(169, 137), UDim2.fromOffset(43, 76), green)
+    block("LeftArm", UDim2.fromOffset(91, 59), UDim2.fromOffset(45, 78), yellow)
+    block("RightArm", UDim2.fromOffset(201, 59), UDim2.fromOffset(29, 78), yellow)
+    block("Torso", UDim2.fromOffset(136, 60), UDim2.fromOffset(90, 77), blue)
+    block("Head", UDim2.fromOffset(143, 25), UDim2.fromOffset(42, 41), yellow)
 
-    for _, xEye in ipairs({165, 180}) do
+    for _, xEye in ipairs({155, 170}) do
         local eye = create("Frame", {
             Position = UDim2.fromOffset(xEye, 71),
             Size = UDim2.fromOffset(4, 6),
@@ -969,14 +969,14 @@ local function makeEspPreviewWindow()
     end
 
     local smile = label(previewArea, "⌣", 16, Color3.fromRGB(30, 28, 20), Enum.Font.GothamBold)
-    smile.Position = UDim2.fromOffset(165, 75)
+    smile.Position = UDim2.fromOffset(155, 43)
     smile.Size = UDim2.fromOffset(22, 16)
     smile.TextXAlignment = Enum.TextXAlignment.Center
     smile.ZIndex = 24
 
     local shade = create("Frame", {
         Name = "PreviewFloorShadow",
-        Position = UDim2.fromOffset(104, 255),
+        Position = UDim2.fromOffset(104, 216),
         Size = UDim2.fromOffset(124, 8),
         BackgroundColor3 = Color3.fromRGB(10, 11, 14),
         BackgroundTransparency = 0.45,
@@ -1088,7 +1088,7 @@ local function buildVisuals(page)
     makeToggle(esp, "Glow", 200)
     makeToggle(esp, "Self ESP", 223)
     makeDropdown(esp, "Sizing Type", 245, {"Bounding", "Scale", "Pixel"})
-    makeSlider(esp, "Render Distance", 291, 3000, 10000, function(value) return tostring(value) end)
+    makeSlider(esp, "Render Distance", 291, 3000, 30000, function(value) return tostring(value) end)
 
     local box = makeCard(left, "Box", 135)
     makeToggle(box, "Enabled", 35)
@@ -1115,19 +1115,19 @@ local function buildVisuals(page)
     makeToggle(indicators, "Profile Picture", 154)
 
     local health = makeCard(right, "Health", 158)
-    makeToggle(health, "Health Bar", 35)
-    makeColorSwatch(health, Color3.fromRGB(0, 239, 36), 34, 1)
-    makeToggle(health, "Health Based", 58)
-    makeToggle(health, "Health Text", 81)
+    makeToggle(health, "Health Bar", 40)
+    makeColorSwatch(health, Color3.fromRGB(0, 239, 36), 39, 1)
+    makeToggle(health, "Health Based", 63)
+    makeToggle(health, "Health Text", 86)
     makeDropdown(health, "Text Pos", 104, {"Above Name", "Below Name", "Left", "Right"})
 
     local chams = makeCard(right, "Chams", 185)
-    makeDropdown(chams, "Mode", 28, {"Default", "Visible", "Outline"})
-    makeToggle(chams, "Enabled", 77)
-    makeColorSwatch(chams, Color3.fromRGB(166, 169, 174), 76, 2)
-    makeColorSwatch(chams, Color3.fromRGB(245, 245, 247), 76, 1)
-    makeToggle(chams, "Filled", 100)
-    makeDropdown(chams, "Rendering Type", 123, {"Static", "Animated", "Pulse"})
+    makeDropdown(chams, "Mode", 35, {"Default", "Visible", "Outline"})
+    makeToggle(chams, "Enabled", 83)
+    makeColorSwatch(chams, Color3.fromRGB(166, 169, 174), 82, 2)
+    makeColorSwatch(chams, Color3.fromRGB(245, 245, 247), 82, 1)
+    makeToggle(chams, "Filled", 106)
+    makeDropdown(chams, "Rendering Type", 135, {"Static", "Animated", "Pulse"})
 
     local tracer = makeCard(right, "Tracer", 113)
     makeToggle(tracer, "Enabled", 35)
