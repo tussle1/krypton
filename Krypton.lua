@@ -163,7 +163,12 @@ end
 
 local function closePopup()
     if ActivePopup then
-        ActivePopup:Destroy()
+        if ActivePopup.Popup and ActivePopup.Popup.Parent then
+            ActivePopup.Popup:Destroy()
+        end
+        if ActivePopup.Backdrop and ActivePopup.Backdrop.Parent then
+            ActivePopup.Backdrop:Destroy()
+        end
         ActivePopup = nil
     end
 end
@@ -724,15 +729,16 @@ local function makeDropdown(parent, title, y, options)
         corner(popup, 7)
         stroke(popup, COLORS.border, 0.28, 1)
 
-        ActivePopup = create("Frame", {
+        local popupRoot = create("Frame", {
             Name = "PopupRoot",
             BackgroundTransparency = 1,
             Size = UDim2.fromScale(1, 1),
             ZIndex = 102,
         }, popup)
+        ActivePopup = {Backdrop = backdrop, Popup = popup}
 
         for index, option in ipairs(options) do
-            local optionButton = makeTextButton(ActivePopup, option, {
+            local optionButton = makeTextButton(popupRoot, option, {
                 BackgroundColor3 = index == selected and Color3.fromRGB(62, 66, 77) or Color3.fromRGB(43, 46, 55),
                 BackgroundTransparency = index == selected and 0.12 or 1,
                 Position = UDim2.fromOffset(4, 4 + (index - 1) * 25),
@@ -841,11 +847,11 @@ local function buildCombat(page)
 
     local aimbot = makeCard(left, "Aimbot", 398, {"Prediction", "Smoothness", "FOV"})
     makeKey(aimbot, "rmb", 40)
-    makeToggle(aimbot, "Enabled", 39)
-    makeToggle(aimbot, "Team Check", 62)
-    makeToggle(aimbot, "Visible Check", 85)
-    makeToggle(aimbot, "Health Check", 108)
-    makeToggle(aimbot, "Sticky Aim", 131)
+    makeToggle(aimbot, "Enabled", 42)
+    makeToggle(aimbot, "Team Check", 65)
+    makeToggle(aimbot, "Visible Check", 88)
+    makeToggle(aimbot, "Health Check", 111)
+    makeToggle(aimbot, "Sticky Aim", 134)
     makeSlider(aimbot, "Distance", 155, 500, 10000, function(value) return tostring(value) end)
     makeSlider(aimbot, "Sensitivity", 188, 40, 250, function(value) return string.format("%.2f", value / 100) end)
     makeDropdown(aimbot, "Hit Part", 222, {"Head", "Upper Torso", "Humanoid Root Part"})
@@ -858,11 +864,11 @@ local function buildCombat(page)
 
     local silent = makeCard(right, "Silent Aim", 292, {"Prediction", "FOV"})
     makeKey(silent, "e", 40)
-    makeToggle(silent, "Enabled", 39)
-    makeToggle(silent, "Team Check", 62)
-    makeToggle(silent, "Visible Check", 85)
-    makeToggle(silent, "Health Check", 108)
-    makeToggle(silent, "Sticky Aim", 131)
+    makeToggle(silent, "Enabled", 42)
+    makeToggle(silent, "Team Check", 65)
+    makeToggle(silent, "Visible Check", 88)
+    makeToggle(silent, "Health Check", 111)
+    makeToggle(silent, "Sticky Aim", 134)
     makeSlider(silent, "Distance", 155, 500, 10000, function(value) return tostring(value) end)
     makeDropdown(silent, "Hit Part", 189, {"Head", "Upper Torso", "Humanoid Root Part"})
     makeDropdown(silent, "Method", 242, {"Experimental", "Raycast"})
@@ -977,7 +983,7 @@ local function buildOptions(page)
     makeDropdown(input, "Menu Key", 85, {"RightControl", "Insert", "Home"})
 
     local theme = makeCard(right, "Appearance", 180)
-    makeDropdown(theme, "Theme", 39, {"Matcha Dark", "Graphite", "Midnight"})
+    makeDropdown(theme, "Theme", 39, {"Krypton Dark", "Graphite", "Midnight"})
     makeDropdown(theme, "Accent", 92, {"Silver", "Blue", "Purple", "Green"})
 
     local notices = makeCard(right, "Notifications", 150)
@@ -1117,8 +1123,9 @@ local TAB_BUILDERS = {
 
 local TabButtons = {}
 local CurrentPage = nil
+local showTab
 
-local function showTab(tabName)
+showTab = function(tabName)
     closePopup()
     ActiveSliderUpdate = nil
     KeybindCapture = nil
@@ -1259,6 +1266,16 @@ local function updateScale()
     local widthScale = (viewport.X - 24) / 520
     local heightScale = (viewport.Y - 24) / 835
     menuScale.Scale = math.clamp(math.min(1, widthScale, heightScale), 0.55, 1)
+
+    local scaledWidth = 520 * menuScale.Scale
+    local scaledHeight = 835 * menuScale.Scale
+    Shadow.Size = UDim2.fromOffset(scaledWidth + 44, scaledHeight + 44)
+    Shadow.Position = UDim2.new(
+        Main.Position.X.Scale,
+        Main.Position.X.Offset - 22,
+        Main.Position.Y.Scale,
+        Main.Position.Y.Offset - 22
+    )
 end
 
 updateScale()
