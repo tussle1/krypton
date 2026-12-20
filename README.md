@@ -1,30 +1,47 @@
 # Krypton — Roblox Lua Interface Recreation
 
-Krypton is a single-file Roblox Lua interface recreation inspired by the supplied Matcha reference screenshot.
+A single-file Roblox Lua recreation inspired by the supplied Matcha interface screenshots.
 
 ## Download
 
 [Download Krypton.lua](https://raw.githubusercontent.com/tussle1/krypton/main/Krypton.lua)
 
-Execute the file from a Roblox client Lua executor. The script uses Roblox UI instances and built-in services only.
+Execute the file in a Roblox Lua executor that supports standard Roblox UI APIs.
 
-## Visual implementation
+## Visual tabs
 
-- 520 × 835 reference-sized panel, positioned to match the screenshot at 1920 × 1080.
-- Compact header, Standard profile chip, eight navigation tabs, two-column combat layout, and bottom footer.
-- Aimbot, Silent Aim, Trigger Bot, and Misc module cards with matching spacing and control rows.
-- Module sub-tabs, rounded key chips, checkbox toggles, thin-track sliders, dropdown selectors, and subtle hover/selection transitions.
-- Additional tab-specific preview layouts for Visuals, World, Character, Options, Configs, NPC, and Teams.
-- Draggable panel, RightControl visibility toggle, editable key labels, and responsive UIScale.
-- Top HUD details and session notice styled after the supplied screenshot.
-- Re-execution cleanup to replace the previous Krypton UI instead of stacking duplicates.
+### Combat
+Aimbot, Silent Aim, Trigger Bot, Misc, keybind labels, local toggles, sliders, and dropdowns.
 
-## Scope and safety
+### Visuals
+Recreated two-column module layout with:
+- ESP: Enabled, Team Check, Visible Check, Team Based Color, Text Gradient, Text Background, Outline, Glow, Self ESP, Sizing Type, Render Distance.
+- Box: Enabled, Fill Box, Box Type.
+- Name: Enabled, Type.
+- Indicators: Distance, Equipped Item, Skeleton, Head Dot, Head Dot Glow, Profile Picture.
+- Health: Health Bar, Health Based, Health Text, Text Pos.
+- Chams: Mode, Enabled, Filled, Rendering Type.
+- Tracer: Enabled, Origin.
+- Separate 326 × 298 ESP preview window with ESP / Preview / 3D tabs and a locally drawn block-avatar preview.
 
-**All modules are interface-only placeholders.** Toggling controls, adjusting sliders, selecting dropdown entries, or changing key labels only updates local UI state. No combat logic is implemented. The script does not target players, alter character or world state, automate inputs, access game memory, or invoke remotes.
+### Other tabs
+World, Character, Options, Configs, NPC, and Teams have their own structured preview layouts.
 
-The in-game world, avatar, and game-provided Roblox HUD remain supplied by the game itself; this script recreates the Krypton overlay and its decorative status chrome.
+## Interface details
 
-## Compatibility and verification
+- 520 × 835 panel positioned to match the reference at 1920 × 1080.
+- Dark translucent card surfaces, rounded corners, fine borders, and compact Gotham typography.
+- Eight navigation tabs and two-column card layout.
+- Local state for toggles, sliders, dropdowns, module subtabs, color swatches, and key labels.
+- Draggable window, RightControl visibility toggle, responsive scaling, popup edge positioning, and cleanup on re-execution.
+- Screenshot-inspired HUD details and status notice.
 
-The script is self-contained and has no external module or asset dependency beyond a standard Roblox UI shadow image asset. It has been statically reviewed, but it has not been executed inside a live Roblox client in this environment.
+## Scope
+
+**All modules are visual-only placeholders.** Controls update local UI state or visual presentation only. The script does not target players, highlight live characters, alter the world, automate inputs, access game memory, or invoke remotes.
+
+The game world and main game avatar remain provided by Roblox/the game. The separate ESP preview is a decorative local mockup, not a live player visualizer.
+
+## Verification
+
+The source has been checked for the presence of each requested Visuals card and for obvious game-automation / remote-call APIs. It has not been executed inside a live Roblox client in this environment, so runtime layout verification remains outstanding.
