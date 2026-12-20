@@ -322,7 +322,6 @@ local function makeSlider(parent, title, y, initialValue, maxValue, formatValue)
     }, track)
     corner(fill, 4)
 
-    local dragging = false
     local function setFromX(x)
         local width = math.max(track.AbsoluteSize.X, 1)
         local ratio = math.clamp((x - track.AbsolutePosition.X) / width, 0, 1)
@@ -333,18 +332,8 @@ local function makeSlider(parent, title, y, initialValue, maxValue, formatValue)
 
     track.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
+            activeSliderUpdate = setFromX
             setFromX(input.Position.X)
-        end
-    end)
-    UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            setFromX(input.Position.X)
-        end
-    end)
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
         end
     end)
     return wrap
@@ -479,6 +468,7 @@ end
 local TABS = {"Combat", "Visuals", "World", "Character", "Options", "Configs", "NPC", "Teams"}
 local tabButtons = {}
 local currentPage
+local activeSliderUpdate
 
 local function showTab(tabName)
     if currentPage then
@@ -555,6 +545,9 @@ Header.InputBegan:Connect(function(input)
 end)
 
 UserInputService.InputChanged:Connect(function(input)
+    if activeSliderUpdate and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        activeSliderUpdate(input.Position.X)
+    end
     if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
         Main.Position = UDim2.new(
@@ -567,6 +560,7 @@ end)
 UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
+        activeSliderUpdate = nil
     end
 end)
 
