@@ -456,7 +456,8 @@ local function makeCard(parent, title, height, subtabs)
 
     local heading = label(card, title, 10, COLORS.bright, Enum.Font.GothamSemibold)
     heading.Position = UDim2.fromOffset(12, 8)
-    heading.Size = UDim2.new(0, 66, 0, 17)
+    local headingWidth = title == "ESP" and 29 or (title == "Indicators" and 58 or 66)
+    heading.Size = UDim2.new(0, headingWidth, 0, 17)
 
     if subtabs then
         local offsets = {}
@@ -952,11 +953,11 @@ local function makeEspPreviewWindow()
     block("LeftLeg", UDim2.fromOffset(126, 178), UDim2.fromOffset(43, 82), green)
     block("RightLeg", UDim2.fromOffset(169, 178), UDim2.fromOffset(43, 82), green)
     block("LeftArm", UDim2.fromOffset(91, 93), UDim2.fromOffset(44, 77), yellow)
-    block("RightArm", UDim2.fromOffset(203, 93), UDim2.fromOffset(25, 77), yellow)
+    block("RightArm", UDim2.fromOffset(214, 93), UDim2.fromOffset(25, 77), yellow)
     block("Torso", UDim2.fromOffset(135, 95), UDim2.fromOffset(79, 76), blue)
-    block("Head", UDim2.fromOffset(139, 57), UDim2.fromOffset(42, 41), yellow)
+    block("Head", UDim2.fromOffset(153, 57), UDim2.fromOffset(42, 41), yellow)
 
-    for _, xEye in ipairs({151, 166}) do
+    for _, xEye in ipairs({165, 180}) do
         local eye = create("Frame", {
             Position = UDim2.fromOffset(xEye, 71),
             Size = UDim2.fromOffset(4, 6),
@@ -968,7 +969,7 @@ local function makeEspPreviewWindow()
     end
 
     local smile = label(previewArea, "⌣", 16, Color3.fromRGB(30, 28, 20), Enum.Font.GothamBold)
-    smile.Position = UDim2.fromOffset(151, 75)
+    smile.Position = UDim2.fromOffset(165, 75)
     smile.Size = UDim2.fromOffset(22, 16)
     smile.TextXAlignment = Enum.TextXAlignment.Center
     smile.ZIndex = 24
