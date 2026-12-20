@@ -474,24 +474,22 @@ local function makeCard(parent, title, height, subtabs)
             offsets, widths = {70, 132, 194}, {48, 48, 48}
         end
 
+        local activeKey = stateKey(card, "HeaderTab")
+        local selectedState = UIState[activeKey] or subtabs[1]
+
         for index, tabName in ipairs(subtabs) do
             local selectedSubtab = tabName
             local tabButton = makeTextButton(card, selectedSubtab, {
                 BackgroundTransparency = 1,
                 Position = UDim2.fromOffset(offsets[index] or (70 + (index - 1) * 58), 8),
                 Size = UDim2.fromOffset(widths[index] or 48, 17),
-                TextColor3 = COLORS.muted,
+                TextColor3 = selectedState == selectedSubtab and Color3.fromRGB(205, 207, 215) or COLORS.muted,
                 TextSize = 8,
                 Font = Enum.Font.Gotham,
                 TextXAlignment = Enum.TextXAlignment.Left,
             })
 
-            if index == 1 then
-                tabButton.TextColor3 = Color3.fromRGB(123, 127, 138)
-            end
-
             tabButton.MouseButton1Click:Connect(function()
-                local activeKey = stateKey(card, "HeaderTab")
                 UIState[activeKey] = selectedSubtab
 
                 for _, sibling in ipairs(card:GetChildren()) do
@@ -825,14 +823,15 @@ local function makeColorSwatch(parent, initialColor, y, index)
         Color3.fromRGB(235, 235, 239),
         Color3.fromRGB(171, 132, 241),
     }
-    local selected = 1
+    local colorKey = stateKey(parent, "Color" .. tostring(index or 1) .. tostring(y))
+    local selected = math.clamp(UIState[colorKey] or 1, 1, #palette)
 
     local swatch = makeTextButton(parent, "", {
         Name = "ColorSwatch" .. tostring(index or 1),
         AnchorPoint = Vector2.new(1, 0),
         Position = UDim2.new(1, -11 - ((index or 1) - 1) * 21, 0, y),
         Size = UDim2.fromOffset(16, 16),
-        BackgroundColor3 = initialColor,
+        BackgroundColor3 = palette[selected],
         BackgroundTransparency = 0,
     })
     corner(swatch, 4)
@@ -847,7 +846,7 @@ local function makeColorSwatch(parent, initialColor, y, index)
     swatch.MouseButton1Click:Connect(function()
         selected = selected % #palette + 1
         swatch.BackgroundColor3 = palette[selected]
-        UIState[stateKey(parent, "Color" .. tostring(index or 1) .. tostring(y))] = selected
+        UIState[colorKey] = selected
     end)
 
     return swatch
@@ -889,7 +888,7 @@ local function makeEspPreviewWindow()
             Position = UDim2.fromOffset(x, 0),
             Size = UDim2.fromOffset(widths[index], 37),
             BackgroundTransparency = 1,
-            TextColor3 = index == 1 and COLORS.bright or COLORS.muted,
+            TextColor3 = (UIState["Visuals.PreviewTab"] or "ESP") == selectedName and COLORS.bright or COLORS.muted,
             TextSize = 9,
             Font = Enum.Font.GothamSemibold,
             TextXAlignment = Enum.TextXAlignment.Left,
@@ -950,7 +949,7 @@ local function makeEspPreviewWindow()
     local blue = Color3.fromRGB(0, 119, 222)
     local green = Color3.fromRGB(117, 206, 0)
 
-    block("LeftLeg", UDim2.fromOffset(126, 137), UDim2.fromOffset(43, 76), green)
+    block("LeftLeg", UDim2.fromOffset(126, 137), UDim2.fromOffset(43, 74), green)
     block("RightLeg", UDim2.fromOffset(169, 137), UDim2.fromOffset(43, 76), green)
     block("LeftArm", UDim2.fromOffset(91, 59), UDim2.fromOffset(45, 78), yellow)
     block("RightArm", UDim2.fromOffset(201, 59), UDim2.fromOffset(29, 78), yellow)
@@ -959,7 +958,7 @@ local function makeEspPreviewWindow()
 
     for _, xEye in ipairs({155, 170}) do
         local eye = create("Frame", {
-            Position = UDim2.fromOffset(xEye, 71),
+            Position = UDim2.fromOffset(xEye, 39),
             Size = UDim2.fromOffset(4, 6),
             BackgroundColor3 = Color3.fromRGB(30, 28, 20),
             BorderSizePixel = 0,
@@ -976,7 +975,7 @@ local function makeEspPreviewWindow()
 
     local shade = create("Frame", {
         Name = "PreviewFloorShadow",
-        Position = UDim2.fromOffset(104, 216),
+        Position = UDim2.fromOffset(104, 211),
         Size = UDim2.fromOffset(124, 8),
         BackgroundColor3 = Color3.fromRGB(10, 11, 14),
         BackgroundTransparency = 0.45,
