@@ -59,6 +59,7 @@ local Dragging = false
 local DragStart = nil
 local DragPosition = nil
 local CardCounter = 0
+local showTab
 
 local function getGuiParent()
     if type(gethui) == "function" then
@@ -1123,7 +1124,6 @@ local TAB_BUILDERS = {
 
 local TabButtons = {}
 local CurrentPage = nil
-local showTab
 
 showTab = function(tabName)
     closePopup()
@@ -1213,7 +1213,7 @@ connect(UserInputService.InputChanged, function(input)
         end
     end
 
-    if Dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+    if Dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - DragStart
         Main.Position = UDim2.new(
             DragPosition.X.Scale,
