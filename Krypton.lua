@@ -852,6 +852,29 @@ local function makeColorSwatch(parent, initialColor, y, index)
     return swatch
 end
 
+local function updateVisualPreviewLayout()
+    if not VisualPreviewPanel then
+        return
+    end
+
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+    local origin = Main.AbsolutePosition
+    local xPosition = origin.X + Main.AbsoluteSize.X + 8
+    local yPosition = origin.Y
+    local availableWidth = viewport.X - xPosition - 12
+    local availableHeight = viewport.Y - yPosition - 12
+    local scale = math.clamp(math.min(1, availableWidth / 326, availableHeight / 298), 0.55, 1)
+
+    VisualPreviewPanel.Position = UDim2.fromOffset(xPosition, yPosition)
+    VisualPreviewPanel.Visible = availableWidth >= 180 and availableHeight >= 160
+
+    local scaleObject = VisualPreviewPanel:FindFirstChildOfClass("UIScale")
+    if scaleObject then
+        scaleObject.Scale = scale
+    end
+end
+
 local function makeEspPreviewWindow()
     if VisualPreviewPanel then
         VisualPreviewPanel:Destroy()
@@ -860,7 +883,7 @@ local function makeEspPreviewWindow()
 
     local panel = create("Frame", {
         Name = "ESPPreviewWindow",
-        Position = UDim2.new(0.329, 0, 0.057, 0),
+        Position = UDim2.fromOffset(633, 62),
         Size = UDim2.fromOffset(326, 298),
         BackgroundColor3 = Color3.fromRGB(29, 32, 40),
         BackgroundTransparency = 0.045,
@@ -869,6 +892,7 @@ local function makeEspPreviewWindow()
         ZIndex = 20,
     }, ScreenGui)
     VisualPreviewPanel = panel
+    create("UIScale", {Scale = 1}, panel)
     corner(panel, 12)
     stroke(panel, COLORS.panelEdge, 0.72, 1)
 
@@ -984,6 +1008,7 @@ local function makeEspPreviewWindow()
     }, previewArea)
     corner(shade, 12)
 
+    updateVisualPreviewLayout()
     return panel
 end
 
@@ -1514,6 +1539,8 @@ local function updateScale()
         Main.Position.Y.Scale,
         Main.Position.Y.Offset - 22
     )
+
+    updateVisualPreviewLayout()
 end
 
 updateScale()
